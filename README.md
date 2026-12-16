@@ -68,8 +68,8 @@ python3 -c "print('ในยุคปัจจุบันที่เปลี�
 
 | Area | Status | Notes |
 |---|---|---|
-| Linter unit tests & spec validator | **Verified** (Phase 1) | Covered by `tests/test_thai_lint.py` and `tests/test_skills_spec.py` |
-| Weak-model vs frontier 3-arm ablation | **Pending** (Phase 2) | Protocol and 20 held-out prompts defined in `evals/` |
+| Linter unit tests & spec validator | **Verified** (Phase 1 + v1.0.1) | `15/15` tests passing in `tests/test_thai_lint.py` and `tests/test_skills_spec.py` |
+| Weak-model vs frontier 3-arm ablation | **Verified** (Phase 2) | 4-model Run 1 + Run 2 (`276` runs across `gpt-6-luna`, `muse-ember-1.1`, `deepseek-v4.1-flash`, `glm-5.3-flash`) logged in [evals/rubric.md](evals/rubric.md) (`0/20` fact regressions on frontier, `100%` Arm 3 0-obj lint & `3/3` ambiguous routing across all 4 models) |
 | Live cross-harness behavior (Codex, Claude Code, OpenCode, Antigravity, Cursor, Web) | **Pending** (Phase 3) | Discovery, invocation, relative refs, script execution, and visual fallback to be verified per host |
 
 ## License

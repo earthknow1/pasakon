@@ -3,7 +3,7 @@
 
 Classifies issues into:
 - objective: mechanical errors (em-dash U+2014, นะค่ะ, Thai-ASCII missing space,
-  emoji-bold listicle streaks, glaring AI filler cliches)
+  emoji-bold listicle streaks, glaring AI filler cliches, stray foreign-script leaks)
 - advisory: contextual signals where valid Thai counterexamples must be kept
   (e.g., คำขอถูกปฏิเสธ, ได้รับการอนุมัติแล้ว, ตรวจสอบโดยทีมบัญชี)
 """
@@ -107,6 +107,10 @@ THAI_ASCII_SPACE_RE = re.compile(
 )
 BANNED_CLICHE_RE = re.compile(
     r"ในยุคปัจจุบันที่เปลี่ยนแปลง|ถือเป็นก้าวสำคัญ|ปฏิเสธไม่ได้ว่า|เป็นสิ่งที่สำคัญอย่างยิ่ง|กล่าวโดยสรุปได้ว่า"
+)
+THAI_PRESENT_RE = re.compile(THAI_CHAR_CLASS)
+FOREIGN_SCRIPT_LEAK_RE = re.compile(
+    r"[\u0400-\u04FF\u3040-\u30FF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF]+"
 )
 
 # Advisory rule patterns.
@@ -244,6 +248,16 @@ def lint_text(text: str, register: str = "workplace") -> list[Finding]:
                     "Use plain bullets or short prose instead of repeated emoji + bold-title listicles.",
                 )
         idx += 1
+
+    if THAI_PRESENT_RE.search(masked):
+        for match in FOREIGN_SCRIPT_LEAK_RE.finditer(masked):
+            add_finding(
+                match.start(),
+                "OBJ_FOREIGN_SCRIPT_LEAK",
+                "objective",
+                _clip_snippet(text, match.start(), match.end()),
+                "Replace stray non-Thai/non-English script token with natural Thai (keep only inside verbatim quotes or code).",
+            )
 
     # Advisory rules.
     connective_matches = list(CONNECTIVE_SPAM_RE.finditer(masked))

@@ -12,3 +12,4 @@ Reference table for manual audits and deciding how to handle `thai-lint.py` find
 | **`ซึ่ง` / `โดย` chains** | 2+ `ซึ่ง`/`โดย`/`อันเนื่องมาจาก` in one sentence | Split into 2 short sentences | **Keep `โดย`** when naming an accountable owner (`ตรวจสอบโดยทีมบัญชี`) |
 | **Punctuation & casing** | em-dash (U+2014), `นะค่ะ`, Thai glued to ASCII (`ใช้Docker`) | Replace em-dash with comma/period/parentheses; fix `นะคะ`; add 1 space around English | Keep exact strings inside code, URLs, paths, and verbatim quotes |
 | **Robot formatting** | Repeated `- 🔥 **Title**: ...` bullets, `ครับ/ค่ะ` on every line | Use plain bullets/headings; keep polite particle only at start or end | Keep `ครับ/ค่ะ` if writing dialogue transcript where speaker repeats it |
+| **Foreign-script leaks** | Stray Cyrillic, CJK, Kana, or Hangul inside Thai prose (e.g., `когда`, `値を`, `改了`) | Replace with the intended Thai word | Keep only inside verbatim quoted text or inline code |

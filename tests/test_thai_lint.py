@@ -181,6 +181,40 @@ class ThaiLintUnitTests(unittest.TestCase):
         missing = self.run_cli(None, "/nonexistent/path/for/thai-lint.md")
         self.assertEqual(missing.returncode, 2)
 
+    def test_foreign_script_leak_detected_in_thai_prose(self) -> None:
+        sample = "\n".join(
+            [
+                "ผลตรวจชี้ว่าเกิดปัญหา когдаรันแบบขนาน",
+                "คำขอจะได้値をเดิมกลับไปทันที",
+                "ระบบหยุดทำงาน потому식ว่าคิวเต็ม",
+                "จึง改了เป็นส่งผ่าน stdin แทน",
+            ]
+        )
+        findings = thai_lint.lint_text(sample)
+        leaks = [f for f in findings if f.rule_id == "OBJ_FOREIGN_SCRIPT_LEAK"]
+        self.assertEqual([f.line for f in leaks], [1, 2, 3, 4])
+        self.assertTrue(all(f.severity == "objective" for f in leaks))
+
+        proc = self.run_cli(sample, "-", "--json")
+        self.assertEqual(proc.returncode, 1)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["summary"]["objective"], 4)
+
+    def test_foreign_script_inside_protected_spans_or_non_thai_text_ignored(self) -> None:
+        thai_with_protected = "\n".join(
+            [
+                "```text",
+                "когда 値 改了",
+                "```",
+                'ต้นฉบับระบุคำว่า "改了" และโค้ด `値` ไว้ชัดเจน',
+            ]
+        )
+        findings = thai_lint.lint_text(thai_with_protected)
+        self.assertFalse(any(f.rule_id == "OBJ_FOREIGN_SCRIPT_LEAK" for f in findings))
+
+        pure_non_thai = "日本語テスト"
+        self.assertEqual(thai_lint.lint_text(pure_non_thai), [])
+
 
 if __name__ == "__main__":
     unittest.main()
