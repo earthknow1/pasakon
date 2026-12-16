@@ -5,19 +5,29 @@ description: "Explicit editorial pass to audit and polish an existing Thai draft
 
 # Pasakon Polish
 
-Audit and clean up an existing Thai draft without distorting facts, register, or accountability.
+## 1. Audit once, rewrite at most once, check once
 
-## 1. Strict Bounded Workflow
+### Step 1: Lock facts and register
 
-Follow this exact cap (never loop indefinitely):
-1. **Input Lock** -> 2. **Audit (Pass 1)** -> 3. **At Most 1 Targeted Rewrite** -> 4. **1 Final Check + Fact Diff** -> Stop.
+Keep numbers, dates, negatives (`ไม่`, `ยังไม่ได้`), owners, uncertainty (`คาดว่า`, `ยังไม่ยืนยัน`), identifiers and tone intact.
 
-### Step 1: Lock Input Facts & Register
-Record exact numbers, dates, negative words (`ไม่`, `ยังไม่ได้`), owners/actors, uncertainty qualifiers (`คาดว่า`, `ยังไม่ยืนยัน`), identifiers, and original register before changing a single word.
+### Step 2: Choose the available audit path before editing
 
-### Step 2: Run Pass 1 Audit
-- **Mandatory when shell/bash execution is available**: pipe the input draft into `python3 <skill_base_dir>/scripts/thai-lint.py - --json` (using this skill's base directory path) before editing. Do not skip the script on short drafts.
-- Only when shell execution is unavailable, perform a manual audit using [references/ai-tells-th.md](references/ai-tells-th.md) and [references/rhythm-rubric.md](references/rhythm-rubric.md).
+- **No shell, forbidden execution or denied command**: use the file reader now to open both [references/ai-tells-th.md](references/ai-tells-th.md) and [references/rhythm-rubric.md](references/rhythm-rubric.md) relative to this skill, even on short drafts.
+  Do not call unavailable tools or retry a denial.
+  If files are inaccessible, the checks below still apply.
+- **Shell available and allowed**: send the complete original as literal stdin, even for short drafts.
+  Use the skill directory and a quoted heredoc with a delimiter absent from the draft.
+  Replace the body with the actual text.
+
+```sh
+python3 "<skill_base_dir>/scripts/thai-lint.py" - --json <<'END_DRAFT'
+<draft>
+END_DRAFT
+```
+
+Exit 1 with JSON reports objective findings.
+If execution fails without a report, use the manual path.
 
 ### Step 3: Apply Contextual Judgment
 - Fix all `objective` findings unless inside verbatim quoted source material.
@@ -25,7 +35,11 @@ Record exact numbers, dates, negative words (`ไม่`, `ยังไม่ไ
 - Preserve fenced code, inline code, URLs, file paths, and version tokens (`iOS 18`, `macOS 15`) untouched.
 
 ### Step 4: Targeted Rewrite & Final Verification
-Rewrite only flagged or stiff passages (maximum 1 rewrite pass). When shell execution is available, run `thai-lint.py - --json` once more on the rewrite (otherwise perform 1 manual check), then compare every claim against Step 1's fact lock before replying.
+Rewrite only flagged or stiff passages.
+On the shell path, repeat the same command once with the full rewrite as stdin before replying.
+For manual review, check the entire draft, including mid-sentence clichés like `ถือเป็นก้าวสำคัญ`.
+Remove filler, fix Thai-English spacing, `นะค่ะ`, U+2014 and stray foreign script outside protected text.
+Compare the result with Step 1.
 
 ## 2. Embedded Thai Contrast Pairs
 
@@ -39,4 +53,6 @@ Rewrite only flagged or stiff passages (maximum 1 rewrite pass). When shell exec
 
 ## 3. Output Format
 
-Return ONLY the polished Thai text directly with no preamble, headings, or trailing explanation. Add a brief 2-3 bullet audit note ONLY when the user explicitly asks for an audit log or list of changes.
+Return the exact text submitted to the final check, without another edit or reformatting.
+Omit process notes, including tool failures and manual checks.
+Add a brief audit note only when the user explicitly requests one.

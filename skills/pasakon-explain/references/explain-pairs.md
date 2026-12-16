@@ -4,17 +4,24 @@ Bad (literal dump / AI filler) vs Good (outcome-first, mechanism one level down,
 
 ## 1. Runtime & CLI Errors
 
+**`ECONNREFUSED` with an unknown cause**
+
+For a bare refusal, separate the observation from the questions to check.
+Use the two lines below, substituting the supplied endpoint.
+Keep listener state and packet behavior out of the factual line unless logs show them.
+
+- **ที่ยืนยันได้จากข้อความนี้** ปลายทาง localhost:5432 ปฏิเสธการเชื่อมต่อ (ECONNREFUSED) ยังระบุสาเหตุไม่ได้
+- **สิ่งที่ควรเช็ก** แอปชี้ไปถูกเครื่องไหม บริการเปิดรับที่พอร์ต 5432 อยู่หรือเปล่า มีการตั้งค่าให้ปฏิเสธการเชื่อมต่อหรือไม่
+
 **`ENOENT` missing file**
-- Bad: `เกิดข้อผิดพลาดแบบ ENOENT ขึ้นกับฟังก์ชัน fs.readFileSync ที่บรรทัด 14 ซึ่งหมายความว่าไม่มีไฟล์หรือไดเรกทอรีดังกล่าวอยู่`
-- Good: `คำสั่งหยุดทำงานเพราะหาไฟล์ .env.local ไม่เจอ (ENOENT ที่ loader.ts:14) ให้สร้างไฟล์จาก .env.example แล้วรันคำสั่งเดิมซ้ำ`
 
-**`ECONNREFUSED` local service down**
-- Bad: `การเชื่อมต่อถูกปฏิเสธโดยโฮสต์ปลายทางที่พอร์ต 5432 อันเนื่องมาจากบริการอาจจะไม่ได้เปิดทำงานอยู่`
-- Good: `แอปต่อฐานข้อมูลบน localhost:5432 ไม่ได้ (ECONNREFUSED) เพราะบริการ PostgreSQL ยังไม่ได้รัน หรือพอร์ตที่ตั้งไว้ไม่ตรงกับ container`
+- Bad: `เกิดข้อผิดพลาด ENOENT ในขั้นตอนการอ่านไฟล์ config.json ที่ loader.ts:14 ซึ่งหมายความว่าไม่มีไฟล์หรือไดเรกทอรีดังกล่าวอยู่`
+- Good: `อ่าน config.json ไม่ได้เพราะหาไฟล์ตามที่อยู่ที่ระบุไม่เจอ (ENOENT ที่ loader.ts:14) ลองเช็กชื่อไฟล์และโฟลเดอร์ที่ใช้รันคำสั่ง`
 
-**HTTP 502 / Upstream Timeout**
-- Bad: `เซิร์ฟเวอร์ได้รับคำตอบที่ไม่ถูกต้องจากเซิร์ฟเวอร์ต้นทางจึงส่งคืนรหัสสถานะ 502 Bad Gateway กลับมา`
-- Good: `หน้าเว็บขึ้น 502 Bad Gateway เพราะ proxy ฝั่งหน้าด่านติดต่อ backend service ไม่ได้ภายในเวลาที่กำหนด เช็กว่า service ปลายทางยังรันอยู่หรือค้างที่ query หนักอยู่ไหม`
+**HTTP 502**
+
+- Bad: `หน้าเว็บแสดงรหัส 502 เพราะบริการปลายทางล่มแน่นอน`
+- Good: `หน้าเว็บขึ้น 502 เพราะเกตเวย์ไม่ได้รับคำตอบที่ใช้ได้จากบริการปลายทาง ลองดู log ของทั้งสองฝั่งก่อนสรุปว่าบริการล่มหรือไม่`
 
 ## 2. Test & Build Failures
 

@@ -402,6 +402,8 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         content = _read_input(args.path)
+        if args.path == "-" and not content.strip():
+            raise ValueError("empty stdin: pipe the draft or pass its file path")
         findings = lint_text(content, register=args.register)
     except (OSError, UnicodeDecodeError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)

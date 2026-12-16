@@ -1,6 +1,7 @@
 import importlib.util
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -17,6 +18,26 @@ SPEC.loader.exec_module(thai_lint)
 
 
 class ThaiLintUnitTests(unittest.TestCase):
+    def test_embedded_rewrites_keep_numbers_and_pass_objective_lint(self) -> None:
+        sources = [
+            *sorted((REPO_ROOT / "skills").glob("*/SKILL.md")),
+            REPO_ROOT / "skills/pasakon-write/references/presets/workplace-plain.md",
+            REPO_ROOT / "web-bundle/pasakon-web-instructions.md",
+        ]
+        pair = re.compile(r"- (?:Bad|Source): `([^`]+)`\s+- Good: `([^`]+)`")
+        number = re.compile(r"\d+(?:[.:]\d+)*")
+        for source in sources:
+            text = source.read_text(encoding="utf-8")
+            pairs = pair.findall(text)
+            with self.subTest(source=str(source)):
+                self.assertTrue(pairs)
+                self.assertEqual(len(pairs), text.count("- Good:"))
+            for original, rewrite in pairs:
+                with self.subTest(source=str(source), rewrite=rewrite):
+                    self.assertEqual(set(number.findall(original)), set(number.findall(rewrite)))
+                    findings = thai_lint.lint_text(rewrite)
+                    self.assertEqual([f for f in findings if f.severity == "objective"], [])
+
     def run_cli(self, text: str | None, *extra_args: str) -> subprocess.CompletedProcess[str]:
         cmd = [sys.executable, str(LINTER_PATH), *extra_args]
         return subprocess.run(
@@ -26,6 +47,14 @@ class ThaiLintUnitTests(unittest.TestCase):
             capture_output=True,
             check=False,
         )
+
+    def test_cli_rejects_empty_stdin_instead_of_reporting_a_clean_draft(self) -> None:
+        for text in ("", "  \n\t"):
+            with self.subTest(text=text):
+                result = self.run_cli(text, "-", "--json")
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn("stdin", result.stderr)
 
     def test_all_objective_rules_and_line_numbers(self) -> None:
         sample = "\n".join(

@@ -14,11 +14,11 @@ Most models fail at Thai for mechanical reasons: literal English clause order, f
 
 ## The 3 Skills
 
-| Skill | When to Use | Implicit Invocation | Default Reference |
+| Skill | When to Use | Codex implicit invocation | Default Reference |
 |---|---|---|---|
 | [`pasakon-write`](skills/pasakon-write/SKILL.md) | Create, translate, restructure, or adapt Thai prose for a specific deliverable (articles, MoM, announcements, chats, slides, social posts, GitHub Issues/PRs/reviews/commits) | Enabled (`true`) | `references/core-thai.md` + 1 preset |
 | [`pasakon-explain`](skills/pasakon-explain/SKILL.md) | Help the reader understand technical work, results, logs, errors, diffs, or concepts in outcome-first Thai (prose, Mermaid, or capability-based HTML) | Enabled (`true`) | `references/explain-pairs.md` |
-| [`pasakon-polish`](skills/pasakon-polish/SKILL.md) | Explicit editorial pass on an existing Thai draft to strip AI-tells while locking facts, register, and accountability (capped at 1 rewrite) | Explicit-only (`false`) | `references/ai-tells-th.md` + `scripts/thai-lint.py` |
+| [`pasakon-polish`](skills/pasakon-polish/SKILL.md) | Explicit editorial pass on an existing Thai draft to strip AI-tells while locking facts, register, and accountability (capped at 1 rewrite) | Explicit-only (`false`) | `scripts/thai-lint.py`, or `ai-tells-th.md` and `rhythm-rubric.md` without shell access |
 
 **Routing rule of thumb**: Route by **requested deliverable** first. For example, "เขียนประกาศแจ้งลูกค้าว่าระบบล่มเพราะ DNS" belongs to `pasakon-write` (deliverable is an announcement), whereas "อธิบาย error ECONNREFUSED นี้ให้หน่อย" belongs to `pasakon-explain`.
 
@@ -40,10 +40,22 @@ npx skills add earthknow1/pasakon --skill pasakon-explain
 Copy the desired directory (or all 3 directories under `skills/`) into your harness's skill folder. Keep real directories inside `~/.agents/skills/` if you sync skills with tools that disallow symlinks.
 
 - **Codex / OpenCode / shared `.agents` root**: copy into `~/.agents/skills/<skill-name>/` (or project `.agents/skills/`).
+  - For restricted OpenCode projects, prefer project-local copies so the model can read references without external directory access.
+  - Name `$pasakon-polish` explicitly in Codex.
+    OpenCode also selected it for a direct editing request without the skill name.
 - **Claude Code**: copy or symlink into `~/.claude/skills/<skill-name>/` (or project `.claude/skills/`).
-  - *Optional strict explicit-only control for `pasakon-polish` in Claude Code*: Claude Code uses `disable-model-invocation: true` in `SKILL.md` YAML frontmatter rather than `agents/openai.yaml`. Add `disable-model-invocation: true` to your local copy of `pasakon-polish/SKILL.md` if you want Claude Code to exclude it from implicit discovery context.
-- **Antigravity**: link or copy into `~/.gemini/config/skills/<skill-name>/` (or workspace `.agents/skills/`).
+  - For explicit-only Polish, add `disable-model-invocation: true` to the YAML frontmatter of a private copy of `pasakon-polish/SKILL.md`.
+    Invoke it with `/pasakon-polish` in Claude Code.
+    Editing a symlink changes its target.
+- **Antigravity**: prefer a real directory in workspace `.agents/skills/`. A link outside the workspace failed in sandboxed print mode.
 - **Web Chat Projects (Claude.ai / ChatGPT Projects)**: paste [web-bundle/pasakon-web-instructions.md](web-bundle/pasakon-web-instructions.md) into Project Instructions, and optionally upload presets from `skills/pasakon-write/references/presets/` into Project Knowledge.
+
+### Projects with overlapping skills
+
+If another writing or explanation skill competes with Pasakon, merge the short [routing example](examples/project-routing.md) into the project instructions your host already reads.
+The example was tested in temporary `AGENTS.md` and `CLAUDE.md` files.
+It does not require removing other skills.
+For a single request, name the skill directly.
 
 ## Personal Voice Override (Optional)
 
@@ -57,7 +69,10 @@ If your override directory has its own `README.md` routing table and `Load with`
 
 ## Local Validation
 
-Run the test suite and CLI linter smoke checks from the repository root:
+Run the test suite and CLI linter smoke checks from the repository root.
+The sample contains deliberate errors and should exit with code 1.
+Exit 0 means no objective findings.
+Exit 2 indicates an input error, including empty or whitespace-only stdin.
 
 ```bash
 python3 -m unittest discover -s tests -v
@@ -68,9 +83,26 @@ python3 -c "print('ในยุคปัจจุบันที่เปลี�
 
 | Area | Status | Notes |
 |---|---|---|
-| Linter unit tests & spec validator | **Verified** (Phase 1 + v1.0.1) | `15/15` tests passing in `tests/test_thai_lint.py` and `tests/test_skills_spec.py` |
+| Linter unit tests & spec validator | **Verified** (Phase 3.1) | `17/17` tests passing in `tests/test_thai_lint.py` and `tests/test_skills_spec.py` |
 | Weak-model vs frontier 3-arm ablation | **Verified** (Phase 2) | 4-model Run 1 + Run 2 (`276` runs across `gpt-6-luna`, `muse-ember-1.1`, `deepseek-v4.1-flash`, `glm-5.3-flash`) logged in [evals/rubric.md](evals/rubric.md) (`0/20` fact regressions on frontier, `100%` Arm 3 0-obj lint & `3/3` ambiguous routing across all 4 models) |
-| Live cross-harness behavior (Codex, Claude Code, OpenCode, Antigravity, Cursor, Web) | **Pending** (Phase 3) | Discovery, invocation, relative refs, script execution, and visual fallback to be verified per host |
+| Cross-harness checks | **Retested with limits** (Phase 3.1) | [Baseline](evals/phase3.md) and [changes, repeat counts and remaining limits](evals/phase31.md) |
+
+### Phase 3 results by host
+
+The matrix combines the original installation checks with targeted Phase 3.1 repeats on macOS, 2026-12-16.
+Counts apply to the named prompts only.
+An unverified entry lacks live evidence.
+
+| Host | Discovery (single / full pack) | Routing | Reference reads | Lint and manual fallback | Visual fallback |
+|---|---|---|---|---|---|
+| Codex CLI 0.178.0 | Each alone and full pack, links discovered | DNS → Write, error → Explain, Polish by name | Log guide 2/3 without project instructions and 3/3 with them | Two lint passes, restricted edit worked | Mermaid and standalone HTML |
+| OpenCode 2.5.1, GPT-6 Luna | Each alone and full pack, links discovered | Write and Explain selected, Polish by editing intent | Project voice applied 5/5. Home reads needed permission. | Manual outputs clean 3/3, both guides read 2/3 | Mermaid and standalone HTML |
+| Claude Code 2.1.345, Haiku 5.5 via OpenCode Go | Explain alone, linked and full pack | Strict Polish used `/pasakon-polish` | Error, voice and manual guides read | Two lint passes with matching permissions, manual edit worked | Both visual and text guides loaded, HTML previewed separately |
+| Antigravity CLI 1.5.32, Gemini 4 Carbon Low | Project copies worked, external link failed | Legacy overlap observed in baseline | Solo log prompt read the project guides on retest | Lint and manual review worked in constrained runs | Mermaid rendered separately |
+| Web bundle | Pasted into ChatGPT guest chat, Projects unverified | DNS notice kept the unknown recovery time | No uploads needed | Manual edit preserved facts | Tools-disabled run produced a comparison table |
+| Cursor | unverified (no local CLI or app found) | unverified | unverified | unverified | unverified |
+
+Automatic inline rendering, authenticated web Projects and the Antigravity T3 integration remain unverified.
 
 ## License
 
