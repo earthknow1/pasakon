@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 import re
 import unittest
@@ -7,8 +8,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = REPO_ROOT / "skills"
 EXPECTED_SKILLS = {
     "pasakon": True,
-    "pasakon-write": True,
-    "pasakon-explain": True,
+    "pasakon-write": False,
+    "pasakon-explain": False,
     "pasakon-polish": False,
 }
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -63,7 +64,11 @@ class SkillsSpecTests(unittest.TestCase):
             content = skill_md.read_text(encoding="utf-8")
             meta, body = parse_frontmatter(content)
 
-            self.assertEqual(set(meta.keys()), {"name", "description"})
+            fields = {"name", "description"}
+            if not expected_implicit:
+                fields.add("disable-model-invocation")
+                self.assertEqual(meta.get("disable-model-invocation"), "true")
+            self.assertEqual(set(meta), fields)
             self.assertEqual(meta["name"], skill_name)
             self.assertRegex(meta["name"], r"^[a-z0-9-]+$")
             self.assertLessEqual(len(meta["name"]), 64)
@@ -116,17 +121,23 @@ class SkillsSpecTests(unittest.TestCase):
                     )
 
     def test_no_personal_or_host_leaks_inside_skills(self) -> None:
-        for file_path in SKILLS_DIR.rglob("*"):
+        private_terms = os.environ.get("PASAKON_PRIVATE_TERMS", "").splitlines()
+        files = [
+            *SKILLS_DIR.rglob("*"),
+            *(REPO_ROOT / "examples").rglob("*.md"),
+            *(REPO_ROOT / "web-bundle").rglob("*.md"),
+        ]
+        for file_path in files:
             if "__pycache__" in file_path.parts or file_path.suffix == ".pyc":
                 continue
             if not file_path.is_file():
                 continue
             text = file_path.read_text(encoding="utf-8")
+            if any(term.strip().casefold() in text.casefold() for term in private_terms if term.strip()):
+                self.fail(f"Private term found in {file_path}")
             for pattern in FORBIDDEN_LEAK_PATTERNS:
-                self.assertIsNone(
-                    pattern.search(text),
-                    f"Forbidden leak pattern {pattern.pattern!r} found in {file_path}",
-                )
+                if pattern.search(text):
+                    self.fail(f"Check for private data or host-specific instructions in {file_path}")
 
     def test_no_em_dash_in_thai_prose_markdown_files(self) -> None:
         md_dirs = [
@@ -135,13 +146,30 @@ class SkillsSpecTests(unittest.TestCase):
             REPO_ROOT / "examples",
             REPO_ROOT / "evals",
         ]
-        md_files = [REPO_ROOT / "README.md"]
+        md_files = list(REPO_ROOT.glob("README*.md"))
         for directory in md_dirs:
             md_files.extend(directory.rglob("*.md"))
 
         for md_file in md_files:
             text = md_file.read_text(encoding="utf-8")
             self.assertNotIn("\u2014", text, f"Literal em-dash (U+2014) found in {md_file}")
+
+    def test_readme_links_and_translations(self) -> None:
+        for name, sibling in [("README.md", "README.en.md"), ("README.en.md", "README.md")]:
+            content = (REPO_ROOT / name).read_text(encoding="utf-8")
+            links = MD_LINK_RE.findall(content)
+            self.assertIn(sibling, links)
+            for link in links:
+                if not link.startswith(("https://", "#")):
+                    self.assertTrue((REPO_ROOT / link.split("#")[0]).exists(), link)
+
+    def test_single_install_has_every_referenced_guide(self) -> None:
+        main = SKILLS_DIR / "pasakon"
+        links = MD_LINK_RE.findall((main / "SKILL.md").read_text(encoding="utf-8"))
+        self.assertIn("references/voice-setup.md", links)
+        self.assertEqual(set(links), {str(f.relative_to(main)) for f in main.glob("references/*.md")})
+        for guide in main.rglob("*.md"):
+            self.assertNotRegex(guide.read_text(encoding="utf-8"), r"\$pasakon-(write|explain|polish)")
 
     def test_evals_prompts_json_coverage(self) -> None:
         prompts_path = REPO_ROOT / "evals" / "prompts.json"
@@ -154,10 +182,10 @@ class SkillsSpecTests(unittest.TestCase):
         self.assertEqual(skills_covered, set(EXPECTED_SKILLS.keys()))
 
         ambiguous = [item for item in prompts if item.get("ambiguity") == "ambiguous"]
-        self.assertEqual(
-            {item["expected_skill"] for item in ambiguous},
-            set(EXPECTED_SKILLS.keys()),
-        )
+        self.assertEqual({item["expected_skill"] for item in ambiguous}, {"pasakon"})
+        for item in prompts:
+            if not EXPECTED_SKILLS[item["expected_skill"]]:
+                self.assertIn("$" + item["expected_skill"], item["prompt"])
 
 
 if __name__ == "__main__":

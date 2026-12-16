@@ -1,13 +1,14 @@
 ---
 name: pasakon-write
-description: "Draft, translate or adapt Thai prose for a specific reader and channel. ใช้เมื่อขอร่างประกาศลูกค้า แชต รายงาน บทความ สไลด์ บันทึกประชุม โพสต์ หรือข้อความบน GitHub รวมถึงการแจ้งเหตุขัดข้อง. Read .pasakon/voice.md first when no style was supplied. Exclude direct explanations, data extraction and polishing without a change of audience or structure."
+description: "Explicit Thai drafting with channel presets. Invoke only by name."
+disable-model-invocation: true
 ---
 
 # Pasakon Write
 
 Use the requested deliverable to route the task.
 An incident announcement stays here even if it explains a technical cause.
-For a direct technical question use `pasakon-explain` if installed, otherwise explain plainly.
+For a direct technical question explain plainly without invoking another skill.
 
 ## 1. Select the voice first
 

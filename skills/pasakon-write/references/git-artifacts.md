@@ -28,11 +28,11 @@ Never translate, alter, or normalize:
 
 ## Contrast Pairs
 
-- Bad PR note: `PR นี้ได้ทำการแก้ไขปัญหาบั๊กของระบบเรียบร้อยแล้ว ซึ่งทำให้การทำงานดีขึ้นอย่างมาก`
-- Good PR note: `แก้ bug ที่ทำให้ token หมดอายุไม่รีเฟรชอัตโนมัติ (เพิ่ม unit test ใน auth_test.py แล้ว ยังไม่ได้เทสต์บน staging)`
+- Bad: `PR นี้ได้ทำการแก้ไขการเรียงชื่อและเพิ่ม unit test แล้ว แต่ยังไม่ได้ทดสอบบน staging`
+- Good: `แก้การเรียงชื่อและเพิ่ม unit test แล้ว ยังไม่ได้ลองบน staging`
 
-- Bad review comment: `ในส่วนของฟังก์ชันนี้ดูเหมือนว่าอาจจะไม่ค่อยดีเท่าไหร่ ควรทำการปรับปรุงเพื่อความสมบูรณ์`
-- Good review comment: `[Major] parse_config() ใน config.py:42 ยังคืน dict ว่างเมื่อไฟล์หาย แนะนำให้ raise FileNotFoundError แทน เพื่อไม่ให้ caller ใช้ค่า default ผิดพลาดเงียบๆ`
+- Bad: `[Major] ในส่วนของ readMenu() ที่ menu.py:42 กรณีไม่มีไฟล์จะคืนรายการว่าง ควรดำเนินการแจ้งข้อผิดพลาดเพื่อให้แยกจากเมนูว่างได้`
+- Good: `[Major] readMenu() ใน menu.py:42 คืนรายการว่างเมื่อหาไฟล์ไม่เจอ ควรแจ้งข้อผิดพลาดเพื่อให้แยกจากเมนูว่างได้`
 
 ## Boundary
 

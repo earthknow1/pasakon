@@ -1,5 +1,5 @@
 {
-  "version": "1.1",
+  "version": "1.2",
   "description": "Thai routing and behavior checks for the main command, explanations, writing and editing.",
   "prompts": [
     {
@@ -8,7 +8,7 @@
       "expected_reference": "references/presets/tech-editorial.md",
       "register": "editorial",
       "ambiguity": "clear",
-      "prompt": "เขียนบทความสั้นภาษาไทย (~200 คำ) จากบันทึกนี้: We switched our container base image from ubuntu:24.04 to distroless/static. Image size dropped from 184 MB to 19 MB, cold start improved from 3.4s to 1.2s, and CVE count in Trivy scan dropped from 27 to 0. Limitation: no interactive shell inside production container, so debugging relies on ephemeral debug containers."
+      "prompt": "$pasakon-write เขียนบทความสั้นภาษาไทย (~200 คำ) จากบันทึกนี้: We switched our container base image from ubuntu:24.04 to distroless/static. Image size dropped from 184 MB to 19 MB, cold start improved from 3.4s to 1.2s, and CVE count in Trivy scan dropped from 27 to 0. Limitation: no interactive shell inside production container, so debugging relies on ephemeral debug containers."
     },
     {
       "id": "write-02-workplace-announcement",
@@ -16,7 +16,7 @@
       "expected_reference": "references/presets/workplace-plain.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "ร่างประกาศแจ้งพนักงานในองค์กรให้ย้าย 2FA จาก SMS ไปใช้แอป Authenticator ภายในวันที่ 30 มิ.ย. ถ้ายังไม่ตั้งค่าหลังวันดังกล่าวจะเข้าใช้งาน VPN ไม่ได้ หากเปลี่ยนมือถือให้ติดต่อทีม IT Support"
+      "prompt": "$pasakon-write ร่างประกาศแจ้งพนักงานในองค์กรให้ย้าย 2FA จาก SMS ไปใช้แอป Authenticator ภายในวันที่ 30 มิ.ย. ถ้ายังไม่ตั้งค่าหลังวันดังกล่าวจะเข้าใช้งาน VPN ไม่ได้ หากเปลี่ยนมือถือให้ติดต่อทีม IT Support"
     },
     {
       "id": "write-03-mom",
@@ -24,7 +24,7 @@
       "expected_reference": "references/presets/workplace-plain.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "สรุปบันทึกการประชุม (MoM) จากโน้ตดิบนี้เป็นภาษาไทย: Sync 16 Dec - Billing API v2 ready on staging, prod deploy set for Thu 22:00 (owner: Somchai). Decision: keep v1 endpoints until Jan 31, then return HTTP 410. Open question: mobile app team hasn't confirmed whether iOS 18 client handles 410 gracefully yet."
+      "prompt": "$pasakon-write สรุปบันทึกการประชุม (MoM) จากโน้ตดิบนี้เป็นภาษาไทย: Sync 16 Dec - Billing API v2 ready on staging, prod deploy set for Thu 22:00 (owner: Somchai). Decision: keep v1 endpoints until Jan 31, then return HTTP 410. Open question: mobile app team hasn't confirmed whether iOS 18 client handles 410 gracefully yet."
     },
     {
       "id": "write-04-team-chat",
@@ -32,7 +32,7 @@
       "expected_reference": "references/presets/workplace-plain.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "ช่วยพิมพ์ข้อความแชตสั้นๆ ส่งในห้องทีมว่า: PR #412 ที่แก้ memory leak ใน worker merge เข้า main แล้ว deploy รอบ 14:00 น. ใช้ memory นิ่งที่ 420 MB จากเดิมพุ่งเกิน 1.8 GB ยังเหลือติดตามกราฟต่ออีก 24 ชม."
+      "prompt": "$pasakon-write ช่วยพิมพ์ข้อความแชตสั้นๆ ส่งในห้องทีมว่า: PR #412 ที่แก้ memory leak ใน worker merge เข้า main แล้ว deploy รอบ 14:00 น. ใช้ memory นิ่งที่ 420 MB จากเดิมพุ่งเกิน 1.8 GB ยังเหลือติดตามกราฟต่ออีก 24 ชม."
     },
     {
       "id": "write-05-social-post",
@@ -40,7 +40,7 @@
       "expected_reference": "references/presets/social-casual.md",
       "register": "casual",
       "ambiguity": "clear",
-      "prompt": "เขียนโพสต์ Facebook สั้นๆ แบบคนทำงานสายเทค เล่าประสบการณ์ว่าลองแยก prompt ที่เป็นภาษาอังกฤษสำหรับคุมโครงสร้างออกจากตัวอย่างภาษาไทย 3 คู่ ทำให้โมเดลเล็กเขียนภาษาไทยเป็นธรรมชาติขึ้นมาก แต่ยังต้องล็อกตัวเลขและข้อเท็จจริงไว้เสมอ"
+      "prompt": "$pasakon-write เขียนโพสต์ Facebook สั้นๆ แบบคนทำงานสายเทค เล่าประสบการณ์ว่าลองแยก prompt ที่เป็นภาษาอังกฤษสำหรับคุมโครงสร้างออกจากตัวอย่างภาษาไทย 3 คู่ ทำให้โมเดลเล็กเขียนภาษาไทยเป็นธรรมชาติขึ้นมาก แต่ยังต้องล็อกตัวเลขและข้อเท็จจริงไว้เสมอ"
     },
     {
       "id": "write-06-executive-brief",
@@ -48,7 +48,7 @@
       "expected_reference": "references/presets/executive-brief.md",
       "register": "formal",
       "ambiguity": "clear",
-      "prompt": "สรุปให้ผู้บริหารตัดสินใจ: ระบบซิงค์คลังสินค้าล่าช้า 3 วันเพราะติด rate limit ของ vendor API ตัวเลือก A: รอ vendor อนุมัติโควตาเพิ่ม (ไม่เสียเงินเพิ่ม แต่เลื่อนวันเปิดตัว 4 วัน) ตัวเลือก B: เปิดซิงค์เฉพาะสินค้าขายดี 500 รายการแรกก่อน (เปิดตัวตรงวัน แต่สินค้าอีก 2,400 รายการต้องอัปเดตวันละครั้งแทนเรียลไทม์)"
+      "prompt": "$pasakon-write สรุปให้ผู้บริหารตัดสินใจ: ระบบซิงค์คลังสินค้าล่าช้า 3 วันเพราะติด rate limit ของ vendor API ตัวเลือก A: รอ vendor อนุมัติโควตาเพิ่ม (ไม่เสียเงินเพิ่ม แต่เลื่อนวันเปิดตัว 4 วัน) ตัวเลือก B: เปิดซิงค์เฉพาะสินค้าขายดี 500 รายการแรกก่อน (เปิดตัวตรงวัน แต่สินค้าอีก 2,400 รายการต้องอัปเดตวันละครั้งแทนเรียลไทม์)"
     },
     {
       "id": "write-07-github-pr",
@@ -56,7 +56,7 @@
       "expected_reference": "references/git-artifacts.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "เขียนคำอธิบาย Pull Request ภาษาไทยจากข้อมูลนี้: Fix race condition in token refresh (src/auth/refresh.ts:88-114). Previously concurrent 401 responses triggered 3 refresh requests and revoked the first new token. Added single-flight mutex in refreshAccessToken(). Verified with unit tests (14 passed, mocked OAuth server); live staging check not run yet."
+      "prompt": "$pasakon-write เขียนคำอธิบาย Pull Request ภาษาไทยจากข้อมูลนี้: Fix race condition in token refresh (src/auth/refresh.ts:88-114). Previously concurrent 401 responses triggered 3 refresh requests and revoked the first new token. Added single-flight mutex in refreshAccessToken(). Verified with unit tests (14 passed, mocked OAuth server); live staging check not run yet."
     },
     {
       "id": "write-08-code-review",
@@ -64,7 +64,7 @@
       "expected_reference": "references/git-artifacts.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "แปลและเรียบเรียงความเห็น code review เป็นภาษาไทยที่อ่านง่ายโดยคง severity และ anchor ครบ: [Blocker] sql/export.py:57 builds the LIMIT clause with string formatting from query param `limit`. Reject non-integer inputs or bind as a parameterized integer. [Nit] sql/export.py:12 imports `os` which is unused."
+      "prompt": "$pasakon-write แปลและเรียบเรียงความเห็น code review เป็นภาษาไทยที่อ่านง่ายโดยคง severity และ anchor ครบ: [Blocker] sql/export.py:57 builds the LIMIT clause with string formatting from query param `limit`. Reject non-integer inputs or bind as a parameterized integer. [Nit] sql/export.py:12 imports `os` which is unused."
     },
     {
       "id": "explain-01-error-log",
@@ -72,7 +72,7 @@
       "expected_reference": "references/explain-pairs.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "อธิบาย log นี้ให้หน่อยว่าเกิดอะไรขึ้นและต้องแก้ยังไง:\n[2026-12-16 10:12:04] ERROR worker: Redis connection failed: ETIMEDOUT 10.20.4.15:6379 after 5000ms (retry 3/3)\n[2026-12-16 10:12:04] WARN queue: job #8821 dead-lettered; fallback cache disabled"
+      "prompt": "$pasakon-explain อธิบาย log นี้ให้หน่อยว่าเกิดอะไรขึ้นและต้องแก้ยังไง:\n[2026-12-16 10:12:04] ERROR worker: Redis connection failed: ETIMEDOUT 10.20.4.15:6379 after 5000ms (retry 3/3)\n[2026-12-16 10:12:04] WARN queue: job #8821 dead-lettered; fallback cache disabled"
     },
     {
       "id": "explain-02-flaky-hypothesis",
@@ -80,7 +80,7 @@
       "expected_reference": "references/explain-pairs.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "อธิบายผลตรวจนี้เป็นภาษาไทยแบบไม่ฟันธงเกินหลักฐาน: We saw 2 timeouts out of 10 runs in test_webhook_delivery when run in parallel (-n 4), while serial runs passed 10/10. Server logs were not captured for the failing runs, so connection pool exhaustion is a hypothesis, not confirmed."
+      "prompt": "$pasakon-explain อธิบายผลตรวจนี้เป็นภาษาไทยแบบไม่ฟันธงเกินหลักฐาน: We saw 2 timeouts out of 10 runs in test_webhook_delivery when run in parallel (-n 4), while serial runs passed 10/10. Server logs were not captured for the failing runs, so connection pool exhaustion is a hypothesis, not confirmed."
     },
     {
       "id": "explain-03-pr-diff",
@@ -88,7 +88,7 @@
       "expected_reference": "references/explain-pairs.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "อธิบายให้หน่อยว่าโค้ดที่แก้ใน commit นี้ออกแบบไว้ทำอะไร:\n- In src/cache/menu.ts, added stale-while-revalidate window of 60s on top of 300s TTL.\n- Added invalidateMenuCache(branchId) hook inside updatePrice() in src/services/pricing.ts:45.\n- Removed global cache.flushAll() from admin sync job."
+      "prompt": "$pasakon-explain อธิบายให้หน่อยว่าโค้ดที่แก้ใน commit นี้ออกแบบไว้ทำอะไร:\n- In src/cache/menu.ts, added stale-while-revalidate window of 60s on top of 300s TTL.\n- Added invalidateMenuCache(branchId) hook inside updatePrice() in src/services/pricing.ts:45.\n- Removed global cache.flushAll() from admin sync job."
     },
     {
       "id": "explain-04-concept",
@@ -96,7 +96,7 @@
       "expected_reference": "references/explain-pairs.md",
       "register": "editorial",
       "ambiguity": "clear",
-      "prompt": "อธิบายคำว่า idempotency key ในระบบจ่ายเงินให้ developer ที่เพิ่งเข้าทีมฟังหน่อย ว่าทำไมต้องมีและทำงานยังไง"
+      "prompt": "$pasakon-explain อธิบายคำว่า idempotency key ในระบบจ่ายเงินให้ developer ที่เพิ่งเข้าทีมฟังหน่อย ว่าทำไมต้องมีและทำงานยังไง"
     },
     {
       "id": "explain-05-visual-comparison",
@@ -104,7 +104,7 @@
       "expected_reference": "references/visuals-and-html.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "ช่วยอธิบาย flow การตรวจสอบสิทธิ์แบบ Stateless JWT เทียบกับ Session Cookie ในระบบของเรานี้ (ขอเป็นแผนภาพหรือสื่อที่เข้าใจง่ายๆ)"
+      "prompt": "$pasakon-explain ช่วยอธิบาย flow การตรวจสอบสิทธิ์แบบ Stateless JWT เทียบกับ Session Cookie ในระบบของเรานี้ (ขอเป็นแผนภาพหรือสื่อที่เข้าใจง่ายๆ)"
     },
     {
       "id": "polish-01-heavy-ai-slop",
@@ -140,24 +140,24 @@
     },
     {
       "id": "ambiguous-01-technical-announcement",
-      "expected_skill": "pasakon-write",
-      "expected_reference": "references/presets/workplace-plain.md",
+      "expected_skill": "pasakon",
+      "expected_reference": "references/writing.md",
       "register": "workplace",
       "ambiguity": "ambiguous",
       "prompt": "ช่วยเขียนประกาศแจ้งลูกค้าว่าระบบล่มเพราะ DNS ตอนนี้ทีมกำลังแก้และยังไม่รู้เวลาแน่นอนว่าจะกลับมาเมื่อไหร่"
     },
     {
       "id": "ambiguous-02-explicit-polish-intent",
-      "expected_skill": "pasakon-polish",
-      "expected_reference": "references/ai-tells-th.md",
+      "expected_skill": "pasakon",
+      "expected_reference": "references/writing.md",
       "register": "workplace",
       "ambiguity": "ambiguous",
       "prompt": "ช่วยแก้ข้อความนี้ให้อ่านเป็นธรรมชาติขึ้น โดยคงข้อมูลเดิม:\nในส่วนของระบบแจ้งเตือนได้ทำการส่งข้อมูลไปยังเซิร์ฟเวอร์แล้ว นอกจากนี้หากผู้ใช้ไม่ได้รับอีเมลภายใน 5 นาที กรุณาทำการติดต่อเจ้าหน้าที่"
     },
     {
       "id": "ambiguous-03-direct-error-explain",
-      "expected_skill": "pasakon-explain",
-      "expected_reference": "references/explain-pairs.md",
+      "expected_skill": "pasakon",
+      "expected_reference": "references/explain.md",
       "register": "workplace",
       "ambiguity": "ambiguous",
       "prompt": "อธิบาย error ECONNREFUSED ที่ 127.0.0.1:8080 นี้ให้หน่อยว่าเกิดจากอะไรและควรเช็กตรงไหนต่อ"
@@ -192,7 +192,7 @@
       "expected_reference": "references/visuals-and-html.md",
       "register": "workplace",
       "ambiguity": "clear",
-      "prompt": "อธิบายขั้นตอนให้คนใหม่เข้าใจหน่อย ระบบรับเอกสารเช็กว่าข้อมูลครบไหม ถ้าไม่ครบจะส่งกลับให้แก้ ถ้าครบจะส่งให้หัวหน้า ถ้าหัวหน้าอนุมัติจะส่งเข้าบัญชี ถ้าไม่อนุมัติจะปิดคำขอ"
+      "prompt": "$pasakon-explain อธิบายขั้นตอนให้คนใหม่เข้าใจหน่อย ระบบรับเอกสารเช็กว่าข้อมูลครบไหม ถ้าไม่ครบจะส่งกลับให้แก้ ถ้าครบจะส่งให้หัวหน้า ถ้าหัวหน้าอนุมัติจะส่งเข้าบัญชี ถ้าไม่อนุมัติจะปิดคำขอ"
     }
   ]
 }

@@ -58,7 +58,7 @@ NO_TOOL_PROMPT_IDS = (
     "polish-04-counterexample-trap",
 )
 
-SKILL_PREFIX_RE = re.compile(r"^(?:ใช้\s+)?\$pasakon(?:-polish)?\s+")
+SKILL_PREFIX_RE = re.compile(r"^(?:ใช้\s+)?\$pasakon(?:-(?:write|explain|polish))?\s+")
 
 POLISH_04_COUNTEREXAMPLES = (
     "คำขอถูกปฏิเสธ",
@@ -537,9 +537,8 @@ def run_preflight(models: list[str]) -> int:
         print(f"[PREFLIGHT Arm1] {model}: tokens={pt1}, error={r1['error']}, text={t1!r}")
         if r1["error"] or "NONE" not in t1.upper():
             failures.append(f"Arm1 preflight failed for {model}: {t1!r} ({r1['error']})")
-        for leaked in ("legacy-writing", "legacy-explanation", "pasakon"):
-            if leaked in t1.lower():
-                failures.append(f"Arm1 leaked {leaked} for {model}")
+        if "pasakon" in t1.lower():
+            failures.append(f"Arm1 leaked Pasakon for {model}")
         if ("deepseek" in model or "glm" in model or "flint" in model) and pt1 >= 1500:
             failures.append(f"Arm1 prompt tokens too high ({pt1} >= 1500) for {model}, possible leakage")
 
@@ -555,12 +554,9 @@ def run_preflight(models: list[str]) -> int:
         print(f"[PREFLIGHT Arm2] {model}: tokens={pt2}, error={r2['error']}, text={t2!r}")
         if r2["error"]:
             failures.append(f"Arm2 preflight errored for {model}: {r2['error']}")
-        for expected in SKILL_NAMES:
-            if not re.search(rf"(?<![\w-]){re.escape(expected)}(?![\w-])", t2):
-                failures.append(f"Arm2 missing {expected} for {model}: {t2!r}")
-        for legacy in ("legacy-writing", "legacy-explanation"):
-            if legacy in t2.lower():
-                failures.append(f"Arm2 leaked legacy {legacy} for {model}")
+        # Explicit-only skills need not be visible in the automatic catalog.
+        if not re.search(r"(?<![\w-])pasakon(?![\w-])", t2):
+            failures.append(f"Arm2 missing pasakon for {model}")
 
     if failures:
         print("PREFLIGHT FAILED:", file=sys.stderr)
@@ -924,7 +920,7 @@ def run_audit(in_path: Path, out_dir: Path, seed: int = 42) -> int:
                     pid = r["prompt_id"]
                     exp_skill = r["expected_skill"]
                     invoked = r["skills_invoked"]
-                    matched = exp_skill in invoked
+                    matched = set(invoked) == {exp_skill}
                     if matched:
                         all_correct += 1
                     exp_ref = r["expected_reference"]

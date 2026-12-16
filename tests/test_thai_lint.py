@@ -19,22 +19,20 @@ SPEC.loader.exec_module(thai_lint)
 
 class ThaiLintUnitTests(unittest.TestCase):
     def test_embedded_rewrites_keep_numbers_and_pass_objective_lint(self) -> None:
-        sources = [
-            *sorted((REPO_ROOT / "skills").glob("*/SKILL.md")),
-            REPO_ROOT / "skills/pasakon-write/references/presets/workplace-plain.md",
-            REPO_ROOT / "web-bundle/pasakon-web-instructions.md",
-        ]
-        pair = re.compile(r"- (?:Bad|Source): `([^`]+)`\s+- Good: `([^`]+)`")
+        files = [*(REPO_ROOT / "skills").rglob("*.md"), *(REPO_ROOT / "web-bundle").glob("*.md")]
+        pair = re.compile(
+            r"(?:- Facts: `([^`]+)`\s+)?- (?:Bad|Source): `([^`]+)`\s+- Good: `([^`]+)`"
+        )
         number = re.compile(r"\d+(?:[.:]\d+)*")
-        for source in sources:
+        for source in files:
             text = source.read_text(encoding="utf-8")
             pairs = pair.findall(text)
             with self.subTest(source=str(source)):
-                self.assertTrue(pairs)
                 self.assertEqual(len(pairs), text.count("- Good:"))
-            for original, rewrite in pairs:
+                self.assertEqual(len(pairs), text.count("- Bad:") + text.count("- Source:"))
+            for facts, original, rewrite in pairs:
                 with self.subTest(source=str(source), rewrite=rewrite):
-                    self.assertEqual(set(number.findall(original)), set(number.findall(rewrite)))
+                    self.assertCountEqual(number.findall(facts or original), number.findall(rewrite))
                     findings = thai_lint.lint_text(rewrite)
                     self.assertEqual([f for f in findings if f.severity == "objective"], [])
 

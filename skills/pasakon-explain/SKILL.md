@@ -1,6 +1,7 @@
 ---
 name: pasakon-explain
-description: "อธิบายเรื่องยาก แนวคิด ระบบ บั๊ก โค้ด ผลทดสอบ error หรือ log เป็นไทย เลือกภาพประกอบอัตโนมัติเมื่อช่วยให้เข้าใจ. Use for deep explanations, diagrams, comparisons and Thai troubleshooting, even a single ECONNREFUSED or timeout. Use supplied evidence alone unless asked to investigate. Exclude code changes, general summaries and drafting."
+description: "Explicit Thai explanations with adaptive visuals. Invoke only by name."
+disable-model-invocation: true
 ---
 
 # Pasakon Explain
@@ -16,7 +17,9 @@ First read [explanation pairs](references/explain-pairs.md) for errors, logs, di
 Use them for phrasing only.
 Use the embedded example if unavailable.
 Follow a supplied voice, otherwise use an accessible project `.pasakon/voice.md`, then `PASAKON_VOICE_DIR` or `~/.config/pasakon/voice/` if permitted.
-Follow the voice README and required guides for speaking to the reader.
+Use only required voice guides for speaking to the reader.
+For a simple profile directory without a README use `voice.md`.
+Never open linked articles or source archives for voice matching.
 Do not probe the workspace for style when explaining pasted evidence.
 
 Lead with the outcome and why it matters.
@@ -50,5 +53,6 @@ Label generic examples and proposals clearly.
 - Never change a fact when shortening, disclose secrets, invent a fix or imply a test ran.
   Use spaces around English terms and no U+2014.
 
+- Facts: `ECONNREFUSED localhost:3000`
 - Bad: `ECONNREFUSED แปลว่าไม่มีโปรแกรมฟังพอร์ต 3000 อยู่แน่นอน`
 - Good: `ปลายทาง localhost:3000 ปฏิเสธการเชื่อมต่อ (ECONNREFUSED) ลองเช็กว่าแอปชี้ไปถูกเครื่องไหม และมีบริการรอรับที่พอร์ตนี้หรือเปล่า`

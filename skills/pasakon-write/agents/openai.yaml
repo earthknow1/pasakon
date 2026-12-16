@@ -4,4 +4,4 @@ interface:
   default_prompt: "Use $pasakon-write to draft or adapt this Thai content for the target audience and channel."
 
 policy:
-  allow_implicit_invocation: true
+  allow_implicit_invocation: false

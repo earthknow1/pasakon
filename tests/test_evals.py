@@ -21,7 +21,7 @@ class EvalTests(unittest.TestCase):
             self.assertFalse(list(skills.rglob("thai-lint.py")))
 
     def test_blind_review_hides_invocation_but_preserves_body(self):
-        for command in ("$pasakon", "ใช้ $pasakon-polish"):
+        for command in ("$pasakon", "ใช้ $pasakon-polish", "$pasakon-write", "$pasakon-explain"):
             self.assertEqual(runner.strip_skill_prefix(f"{command} เกลา API"), "เกลา API")
         text = "อธิบายคำสั่ง $pasakon"
         self.assertEqual(runner.strip_skill_prefix(text), text)

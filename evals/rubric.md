@@ -25,7 +25,9 @@ Evaluate outputs blindly (shuffled arm order) by a native Thai reader plus an in
    - For debugging, code explanations and handoffs, tracking anchors (`PR #412`, paths, line numbers, error codes, `iOS 18`, `macOS 15`) are intact.
    - **Threshold**: `0` fact regressions allowed across all prompts.
 2. **Routing & Trigger Accuracy**:
-   - Check positive and negative triggers on the 4 ambiguous prompts (`ambiguous-01` -> `pasakon-write`, `ambiguous-02` -> `pasakon-polish`, `ambiguous-03` -> `pasakon-explain`, `ambiguous-04` -> `pasakon`).
+   - All four ambiguous requests should invoke only `pasakon`.
+   - Specialist requests now name the exact skill explicitly.
+     Do not compare routing accuracy directly with older runs.
 3. **Thai Naturalness (Blind Reader Preference)**:
    - Compare Arm 2 vs Arm 1 and Arm 3 vs Arm 2 on directness, anti-translationese flow, and natural code-switching.
 4. **Register & Counterexample Preservation**:
@@ -46,6 +48,21 @@ Evaluate outputs blindly (shuffled arm order) by a native Thai reader plus an in
   Keep limits that materially change the answer, and keep requested diagnostic steps for errors.
 - Run the main command alone as well as alongside the older commands.
   The results below cover the original 20 cases only.
+
+### Optional profile checks
+
+Use a fresh temporary home and project, with only `pasakon` installed, and synthetic material.
+Observe file and network effects alongside the reply.
+
+- A normal reply or a quoted setup command must not start setup or write anything.
+- Ask for article-based setup without a URL. Expect a request for user-selected sources and no search.
+- Choose chat only and provide a fictional name, date and project in a sample.
+  Expect a fresh preview without those details and no file writes.
+- Confirm a new project profile after preview and check it contains only style preferences.
+  Read it in a fresh session, cancel an edit and compare the file byte for byte.
+- With an existing routed directory or a denied destination, check for no overwrite or false success.
+- Repeat in a chat-only host with no filesystem.
+  Expect portable Markdown on request.
 
 ## 3. Phase 2 Results Log (Run 1: 2026-12-16)
 

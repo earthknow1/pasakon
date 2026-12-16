@@ -1,6 +1,7 @@
 ---
 name: pasakon-polish
-description: "Explicit editorial pass to audit and polish an existing Thai draft, removing AI-tells, translationese, bureaucratic stiffness, and robotic rhythm while preserving facts and register. ใช้เมื่อผู้ใช้สั่งให้ช่วยเกลา ปรับสำนวน หรือแก้ข้อความภาษาไทยเดิมให้อ่านเป็นธรรมชาติขึ้นโดยคงข้อมูลเดิม. Invoke only when asked to polish, humanize, or clean up existing Thai text; do not use to draft new content or adapt for another audience (use pasakon-write) or explain technical work (use pasakon-explain)."
+description: "Explicit editorial audit of an existing Thai draft. Invoke only by name."
+disable-model-invocation: true
 ---
 
 # Pasakon Polish
