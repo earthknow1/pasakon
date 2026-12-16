@@ -1,6 +1,6 @@
 {
-  "version": "1.0",
-  "description": "Held-out evaluation suite (20 prompts) covering pasakon-write, pasakon-explain, pasakon-polish, valid-Thai counterexamples, and ambiguous routing.",
+  "version": "1.1",
+  "description": "Thai routing and behavior checks for the main command, explanations, writing and editing.",
   "prompts": [
     {
       "id": "write-01-tech-blog",
@@ -161,6 +161,38 @@
       "register": "workplace",
       "ambiguity": "ambiguous",
       "prompt": "อธิบาย error ECONNREFUSED ที่ 127.0.0.1:8080 นี้ให้หน่อยว่าเกิดจากอะไรและควรเช็กตรงไหนต่อ"
+    },
+    {
+      "id": "ambiguous-04-review-followup",
+      "expected_skill": "pasakon",
+      "expected_reference": null,
+      "register": "workplace",
+      "ambiguity": "ambiguous",
+      "prompt": "ช่วยเล่าเป็นภาษาคนหน่อย คำถามเดิมคือ “หน้านี้ใช้ง่ายไหม” คำตอบก่อนหน้าคือ Settings.swift:926 shows Weekly digest under Notifications but delivery requires verifyEmail() in Mail.swift:27 and a verified email. Recommend showing that requirement beside the switch first. No user testing yet."
+    },
+    {
+      "id": "main-01-draft",
+      "expected_skill": "pasakon",
+      "expected_reference": "references/writing.md",
+      "register": "workplace",
+      "ambiguity": "clear",
+      "prompt": "$pasakon เขียนประกาศแจ้งลูกค้า ระบบรายงานเปิดไม่ได้ตั้งแต่ 09:30 น. ทีมกำลังแก้ ยังไม่รู้เวลาเสร็จ"
+    },
+    {
+      "id": "main-02-edit",
+      "expected_skill": "pasakon",
+      "expected_reference": "references/writing.md",
+      "register": "workplace",
+      "ambiguity": "clear",
+      "prompt": "$pasakon เกลาให้หน่อย โดยคงความหมายเดิม “ในส่วนของทีมบัญชีนั้นได้ทำการตรวจสอบแล้ว แต่ยังไม่ยืนยันว่าเกิดจาก DNS”"
+    },
+    {
+      "id": "explain-06-automatic-flow",
+      "expected_skill": "pasakon-explain",
+      "expected_reference": "references/visuals-and-html.md",
+      "register": "workplace",
+      "ambiguity": "clear",
+      "prompt": "อธิบายขั้นตอนให้คนใหม่เข้าใจหน่อย ระบบรับเอกสารเช็กว่าข้อมูลครบไหม ถ้าไม่ครบจะส่งกลับให้แก้ ถ้าครบจะส่งให้หัวหน้า ถ้าหัวหน้าอนุมัติจะส่งเข้าบัญชี ถ้าไม่อนุมัติจะปิดคำขอ"
     }
   ]
 }

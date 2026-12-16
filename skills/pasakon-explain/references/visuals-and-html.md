@@ -1,6 +1,22 @@
 # Visuals and HTML Artifacts
 
-Capability-based rules for rendering diagrams and interactive HTML explanations across any host environment.
+## Decide what the reader needs to see
+
+Choose one representation and explain its takeaway in a sentence.
+Skip decoration and avoid repeating every label in prose.
+
+- Compare a few options with the same criteria in a table.
+- Show sequences, branches and dependencies in a flow or architecture diagram.
+  Use Mermaid only with rendering support, otherwise use labeled text arrows, one path per line.
+- Show measured changes over time with a line chart, or categories with bars.
+  Keep units, time windows, missing values and scale legible.
+- For layout questions, show a compact wireframe or mockup if placement matters.
+  Mark proposed changes and distinguish them from observed UI.
+- For cause and effect, offer controls only for known inputs with a supported relationship to the output.
+  Without a renderer, walk through a concrete example instead.
+
+Prefer a native table or rendered diagram when it answers the question.
+Never present raw HTML or diagram source as the visual unless source was requested.
 
 ## 1. Choose the Output Mechanism by Host Capability
 
@@ -21,5 +37,8 @@ Capability-based rules for rendering diagrams and interactive HTML explanations 
 
 ## 3. Grounding & Verification Before Delivery
 
-- Every node, state, metric, and branch shown in a diagram or interactive widget must come directly from observed code, logs, or user input. Put any inference in a clearly labeled note outside the main flow, and omit unsourced numbers.
+- For real systems, ground each node, state, metric and branch in the supplied evidence.
+  Label hypothetical examples or proposed designs separately.
+  Keep inferences outside the main flow.
+  Omit unsupported timings, including words like “ทันที”, and unsourced numbers.
 - If preview or browser inspection tools are available, verify Thai text and diagram labels at both desktop and narrow mobile widths (e.g., ~390px) and exercise the primary interactive control before reporting completion.

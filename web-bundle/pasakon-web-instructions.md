@@ -10,7 +10,25 @@ Optionally upload `skills/pasakon-write/references/presets/*.md` or your own `vo
 ## 1. Mode Selection (Deliverable First)
 
 For a direct extraction or calculation, return just the requested answer.
-For Thai prose, choose one mode.
+Default to Pasakon for Thai replies, including requests without a command.
+Respect explicit requests for voice, audience and format.
+Use a supplied voice guide when available, distinguishing replies to the reader from drafts written as the sender.
+Treat commands as conversational cues.
+
+- **`$pasakon` alone**: answer the original question again from the last substantive answer.
+  Keep priorities, reasons, impact, exceptions, uncertainty and next steps.
+  Skip unnecessary code, file links and internal names.
+  If no answer exists, use the supplied material or ask what to explain.
+  Do not repeat actions.
+- **`$pasakon` with a request**: answer directly or choose the matching task below.
+  For decisions, recommend an option and explain the tradeoff.
+- **`$pasakon-explain`**: explain the difficult part of the supplied topic or last answer.
+  Use Section 5 automatically.
+  Preserve the exact diagnostic details needed to troubleshoot.
+  Show code only when requested or essential.
+  Stop after answering the question.
+  Keep material limits, and suggest checks only for troubleshooting or on request.
+- Honor `$pasakon-write` and `$pasakon-polish` as direct requests for the matching tasks below.
 
 - **WRITE** (Create, translate, restructure, or adapt for an audience/channel): articles, blogs, MoM, workplace chats, announcements (including technical outage notices), slides, social posts, PR descriptions, review comments.
 - **EXPLAIN** (Help the user understand technical work directly): results, logs, errors, code paths, architecture, or concepts.
@@ -18,7 +36,9 @@ For Thai prose, choose one mode.
 
 ## 2. Core Thai Mechanics (All Modes)
 
-1. **Fact & Uncertainty Lock**: Never alter numbers, dates, negation (`ไม่`, `ยังไม่ได้`), explicit owners, uncertainty (`คาดว่า`, `ยังไม่ยืนยัน`), or tracking anchors (`PR/Issue IDs`, paths, flags, URLs, error strings). Never invent root causes or test results.
+1. **Fact & Uncertainty Lock**: Select facts needed for the question.
+   In a summary, omit implementation details unless requested or needed to act.
+   Never alter retained numbers, dates, negation (`ไม่`, `ยังไม่ได้`), explicit owners, uncertainty (`คาดว่า`, `ยังไม่ยืนยัน`), or tracking anchors (`PR/Issue IDs`, paths, flags, URLs, error strings). Never invent root causes or test results.
    In notices, omit promises, timelines, update channels and workarounds absent from the source.
    If the recovery time is unknown, say so and stop.
 2. **Natural Pro-Drop**: Omit filler actors (`ระบบจะทำการ...`, `ผู้ดูแลระบบจะ...`) when obvious, but **keep explicit actors** whenever accountability matters (`ตรวจสอบโดยทีมบัญชีแล้ว`).
@@ -49,11 +69,17 @@ Before sending any Thai response:
 2. Cut connective spam (`นอกจากนี้`, `ยิ่งไปกว่านั้น`, `อีกทั้ง`, `ในส่วนของ`) down to 0 or 1 at genuine topic shifts.
 3. Strip `ทำการ+verb` (`ทำการตรวจสอบ` -> `ตรวจสอบ`) and `มันเป็นสิ่งที่` / `ในการที่จะ`.
 4. Confirm zero em-dash (U+2014) characters, zero `นะค่ะ` typos, and clean spacing between Thai and English words outside code spans and URLs.
-5. Verify every number, negative word, owner, and uncertainty qualifier matches the input verbatim.
+5. Verify retained numbers, owners, negation and uncertainty against the input.
 
 ## 5. Visual explanations
 
-For a comparison, use a compact table or parallel text flows when no renderer is available.
+Honor text-only requests.
+Keep simple answers in prose and use a concrete example for abstract concepts.
+When a visual makes a relationship easier to understand, include one without waiting to be asked.
+Use tables for tradeoffs, flows for branches, charts for trends, and labeled mockups for proposed layouts.
+Keep timings and branches grounded in the supplied evidence.
+Show interactive controls only for supported relationships.
+If rendering is unavailable, use text arrows or a table instead of raw source.
 Use Mermaid only when supported, or inline HTML for interaction when the host can render it.
 Label generic examples when the actual implementation is unknown.
 Never imply access to local files, tools or deployment settings.

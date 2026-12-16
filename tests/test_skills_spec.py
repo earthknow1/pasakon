@@ -6,6 +6,7 @@ import unittest
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = REPO_ROOT / "skills"
 EXPECTED_SKILLS = {
+    "pasakon": True,
     "pasakon-write": True,
     "pasakon-explain": True,
     "pasakon-polish": False,

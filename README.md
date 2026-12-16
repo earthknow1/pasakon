@@ -12,15 +12,31 @@ Most models fail at Thai for mechanical reasons: literal English clause order, f
 - **Advisory deterministic linting** (`thai-lint.py`, Python 3 stdlib only) that separates mechanical errors (`objective`) from contextual Thai patterns (`advisory`) so valid phrases like `คำขอถูกปฏิเสธ` or `ตรวจสอบโดยทีมบัญชี` are preserved.
 - **Single personal voice override** so individuals or teams can plug in their own style library without modifying the public pack.
 
-## The 3 Skills
+## Two everyday commands
 
-| Skill | When to Use | Codex implicit invocation | Default Reference |
-|---|---|---|---|
-| [`pasakon-write`](skills/pasakon-write/SKILL.md) | Create, translate, restructure, or adapt Thai prose for a specific deliverable (articles, MoM, announcements, chats, slides, social posts, GitHub Issues/PRs/reviews/commits) | Enabled (`true`) | `references/core-thai.md` + 1 preset |
-| [`pasakon-explain`](skills/pasakon-explain/SKILL.md) | Help the reader understand technical work, results, logs, errors, diffs, or concepts in outcome-first Thai (prose, Mermaid, or capability-based HTML) | Enabled (`true`) | `references/explain-pairs.md` |
-| [`pasakon-polish`](skills/pasakon-polish/SKILL.md) | Explicit editorial pass on an existing Thai draft to strip AI-tells while locking facts, register, and accountability (capped at 1 rewrite) | Explicit-only (`false`) | `scripts/thai-lint.py`, or `ai-tells-th.md` and `rhythm-rubric.md` without shell access |
+Start with [`$pasakon`](skills/pasakon/SKILL.md) for plain Thai, decisions, drafts and edits.
+Use [`$pasakon-explain`](skills/pasakon-explain/SKILL.md) to understand difficult topics and see relationships.
 
-**Routing rule of thumb**: Route by **requested deliverable** first. For example, "เขียนประกาศแจ้งลูกค้าว่าระบบล่มเพราะ DNS" belongs to `pasakon-write` (deliverable is an announcement), whereas "อธิบาย error ECONNREFUSED นี้ให้หน่อย" belongs to `pasakon-explain`.
+| Request | Result |
+|---|---|
+| `$pasakon` after a long answer | Answers the original question again, keeping the recommendation, impact and limits while dropping unnecessary code and file links |
+| `$pasakon สรุป PR นี้` | Explains what changed and who is affected |
+| `$pasakon เขียนประกาศแจ้งลูกค้า` | Drafts a notice from available facts |
+| `$pasakon เกลาข้อความนี้` | Edits only the wording of the supplied draft |
+| `$pasakon-explain` after a review | Explains the difficult part and illustrates it when useful |
+| `$pasakon-explain ทำไมคำขอนี้ถูกส่งกลับ` | Uses the supplied evidence, showing branches if that helps |
+
+A simple answer stays short.
+Explain chooses a table, flow, chart, proposed UI mockup or interactive example when the relationship is easier to see.
+Ask for text only to skip visuals, or ask for code locations to get implementation details.
+Both commands work independently.
+
+### Compatibility
+
+Existing commands remain available.
+[`$pasakon-write`](skills/pasakon-write/SKILL.md) includes the full channel presets.
+[`$pasakon-polish`](skills/pasakon-polish/SKILL.md) provides an explicit editorial audit with optional Python linting.
+The main command can write and edit on its own using its [compact guide](skills/pasakon/references/writing.md), without running a linter on ordinary replies.
 
 ## Installation Across Harnesses
 
@@ -30,14 +46,17 @@ Most models fail at Thai for mechanical reasons: literal English clause order, f
 # Inspect available skills first
 npx skills add earthknow1/pasakon --list
 
-# Install all 3 skills or a single skill
-npx skills add earthknow1/pasakon
-npx skills add earthknow1/pasakon --skill pasakon-explain
+# Install the two everyday commands
+npx skills add earthknow1/pasakon --skill pasakon --skill pasakon-explain
+
+# Or install just the main command
+npx skills add earthknow1/pasakon --skill pasakon
 ```
 
 ### Manual Installation
 
-Copy the desired directory (or all 3 directories under `skills/`) into your harness's skill folder. Keep real directories inside `~/.agents/skills/` if you sync skills with tools that disallow symlinks.
+Copy the desired directory (or all four directories under `skills/`) into your harness's skill folder.
+Keep real directories inside `~/.agents/skills/` if you sync skills with tools that disallow symlinks.
 
 - **Codex / OpenCode / shared `.agents` root**: copy into `~/.agents/skills/<skill-name>/` (or project `.agents/skills/`).
   - For restricted OpenCode projects, prefer project-local copies so the model can read references without external directory access.
@@ -50,16 +69,17 @@ Copy the desired directory (or all 3 directories under `skills/`) into your harn
 - **Antigravity**: prefer a real directory in workspace `.agents/skills/`. A link outside the workspace failed in sandboxed print mode.
 - **Web Chat Projects (Claude.ai / ChatGPT Projects)**: paste [web-bundle/pasakon-web-instructions.md](web-bundle/pasakon-web-instructions.md) into Project Instructions, and optionally upload presets from `skills/pasakon-write/references/presets/` into Project Knowledge.
 
-### Projects with overlapping skills
+### Make Pasakon the Thai default
 
-If another writing or explanation skill competes with Pasakon, merge the short [routing example](examples/project-routing.md) into the project instructions your host already reads.
-The example was tested in temporary `AGENTS.md` and `CLAUDE.md` files.
+To use Pasakon without typing a command, merge the short [routing example](examples/project-routing.md) into the project instructions your host already reads.
+Use the example in a project instruction file such as `AGENTS.md` or `CLAUDE.md`.
 It does not require removing other skills.
 For a single request, name the skill directly.
 
 ## Personal Voice Override (Optional)
 
-By default, `pasakon-write` runs in **Bundled Mode** using the built-in presets. To apply a personal or team house style without editing the pack, configure **one** override in this precedence order:
+The two everyday commands and `pasakon-write` support a personal or team voice.
+Choose the first available source in this order:
 
 1. Direct path or 3-5 writing samples passed in the prompt.
 2. Repo-local `.pasakon/voice.md` (start from [examples/voice-template.md](examples/voice-template.md)).
@@ -79,7 +99,9 @@ python3 -m unittest discover -s tests -v
 python3 -c "print('ในยุคปัจจุบันที่เปลี่ยนแปลงอย่างรวดเร็ว\u2014ใช้Dockerนะค่ะ')" | python3 skills/pasakon-polish/scripts/thai-lint.py - --json
 ```
 
-## Verification Status
+## Historical verification status
+
+These results predate the main command and automatic visual selection.
 
 | Area | Status | Notes |
 |---|---|---|

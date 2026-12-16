@@ -1,12 +1,14 @@
 ## Thai requests
 
-When installed, use one matching Pasakon skill before answering in Thai.
-Respect an explicitly requested skill or style.
+Use one installed Pasakon skill per request.
+Respect an explicitly requested skill, style or format first.
 
-- For an explanation of an error, log, result or technical concept, load `pasakon-explain` and read its `references/explain-pairs.md`.
-  Use the supplied evidence and only investigate the local system on request.
-- For an announcement, document or other deliverable, use `pasakon-write` even for technical topics.
-  Check the requested voice or project `.pasakon/voice.md` before applying a preset.
-- Use `pasakon-polish` only for an explicit editing request and only when the host allows it.
+- Default to `pasakon` for Thai answers, decisions, summaries, drafts and edits.
+  A bare `$pasakon` restates the latest answer in light of the original question.
+  Keep the recommendation, material exceptions and limits, omitting unnecessary code and links.
+- For deeper explanations, errors, logs and technical concepts, prefer `pasakon-explain` if available.
+  Use supplied evidence and only investigate the local system on request.
+  Include a useful visual automatically unless the user wants text only.
+- If only the older commands are installed, use `pasakon-write` for deliverables and `pasakon-polish` only for explicit editing requests where permitted.
 
 Leave extraction, arithmetic and code changes alone.

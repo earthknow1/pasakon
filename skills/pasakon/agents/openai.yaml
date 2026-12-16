@@ -1,0 +1,7 @@
+interface:
+  display_name: "Pasakon"
+  short_description: "Answer, write, and edit in clear, natural Thai"
+  default_prompt: "$pasakon"
+
+policy:
+  allow_implicit_invocation: true

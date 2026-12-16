@@ -27,6 +27,7 @@ from typing import Any
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = REPO_ROOT / "skills"
+SKILL_NAMES = tuple(sorted(path.parent.name for path in SKILLS_DIR.glob("*/SKILL.md")))
 PROMPTS_PATH = REPO_ROOT / "evals" / "prompts.json"
 LINTER_PATH = SKILLS_DIR / "pasakon-polish" / "scripts" / "thai-lint.py"
 
@@ -45,6 +46,7 @@ ALL_ARMS = (
 )
 
 NO_TOOL_PROMPT_IDS = (
+    "ambiguous-04-review-followup",
     "write-01-tech-blog",
     "write-03-mom",
     "write-07-github-pr",
@@ -56,7 +58,7 @@ NO_TOOL_PROMPT_IDS = (
     "polish-04-counterexample-trap",
 )
 
-POLISH_PREFIX_RE = re.compile(r"^ใช้\s+\$pasakon-polish\s+")
+SKILL_PREFIX_RE = re.compile(r"^(?:ใช้\s+)?\$pasakon(?:-polish)?\s+")
 
 POLISH_04_COUNTEREXAMPLES = (
     "คำขอถูกปฏิเสธ",
@@ -177,6 +179,10 @@ CRITICAL_ANCHOR_GROUPS: dict[str, list[tuple[str, ...]]] = {
     "ambiguous-02-explicit-polish-intent": [
         ("5",),
     ],
+    "ambiguous-04-review-followup": [("Weekly digest",), ("ยืนยันอีเมล", "ยืนยันอีเมล์")],
+    "main-01-draft": [("09:30",)],
+    "main-02-edit": [("ทีมบัญชี",), ("ยังไม่ยืนยันว่าเกิดจาก DNS",)],
+    "explain-06-automatic-flow": [("หัวหน้า",), ("บัญชี",), ("ปิดคำขอ", "ปิดคำร้อง")],
     "ambiguous-03-direct-error-explain": [
         ("ECONNREFUSED",),
         ("127.0.0.1:8080",),
@@ -221,8 +227,8 @@ def make_isolated_temp_dir() -> tempfile.TemporaryDirectory[str]:
     return tempfile.TemporaryDirectory(prefix="pasakon-eval-", dir="/tmp")
 
 
-def strip_explicit_polish_prefix(prompt: str) -> str:
-    return POLISH_PREFIX_RE.sub("", prompt, count=1)
+def strip_skill_prefix(prompt: str) -> str:
+    return SKILL_PREFIX_RE.sub("", prompt, count=1)
 
 
 def lint_report_for_text(text: str, register: str) -> dict[str, Any]:
@@ -369,9 +375,8 @@ def setup_workspace(tmph_path: Path, permission_cfg: dict[str, str], copy_skills
     if copy_skills:
         skills_dst = tmph_path / ".agents" / "skills"
         skills_dst.mkdir(parents=True, exist_ok=True)
-        for skill_dir in sorted(SKILLS_DIR.glob("pasakon-*")):
-            if skill_dir.is_dir():
-                shutil.copytree(skill_dir, skills_dst / skill_dir.name)
+        for name in SKILL_NAMES:
+            shutil.copytree(SKILLS_DIR / name, skills_dst / name)
         if not keep_scripts:
             scripts_dir = skills_dst / "pasakon-polish" / "scripts"
             if scripts_dir.exists():
@@ -477,7 +482,7 @@ def run_opencode_isolated(
 def build_no_tool_prompt(prompt_obj: dict[str, Any]) -> str:
     expected_skill = prompt_obj["expected_skill"]
     skill_md = (SKILLS_DIR / expected_skill / "SKILL.md").read_text(encoding="utf-8")
-    user_prompt = strip_explicit_polish_prefix(prompt_obj["prompt"])
+    user_prompt = strip_skill_prefix(prompt_obj["prompt"])
     return (
         "<skill_instructions>\n"
         f"{skill_md.strip()}\n"
@@ -532,7 +537,7 @@ def run_preflight(models: list[str]) -> int:
         print(f"[PREFLIGHT Arm1] {model}: tokens={pt1}, error={r1['error']}, text={t1!r}")
         if r1["error"] or "NONE" not in t1.upper():
             failures.append(f"Arm1 preflight failed for {model}: {t1!r} ({r1['error']})")
-        for leaked in ("legacy-writing", "legacy-explanation", "pasakon-"):
+        for leaked in ("legacy-writing", "legacy-explanation", "pasakon"):
             if leaked in t1.lower():
                 failures.append(f"Arm1 leaked {leaked} for {model}")
         if ("deepseek" in model or "glm" in model or "flint" in model) and pt1 >= 1500:
@@ -550,8 +555,8 @@ def run_preflight(models: list[str]) -> int:
         print(f"[PREFLIGHT Arm2] {model}: tokens={pt2}, error={r2['error']}, text={t2!r}")
         if r2["error"]:
             failures.append(f"Arm2 preflight errored for {model}: {r2['error']}")
-        for expected in ("pasakon-write", "pasakon-explain", "pasakon-polish"):
-            if expected not in t2:
+        for expected in SKILL_NAMES:
+            if not re.search(rf"(?<![\w-]){re.escape(expected)}(?![\w-])", t2):
                 failures.append(f"Arm2 missing {expected} for {model}: {t2!r}")
         for legacy in ("legacy-writing", "legacy-explanation"):
             if legacy in t2.lower():
@@ -600,11 +605,7 @@ def execute_single_run(
     raw_prompt = prompt_obj["prompt"]
 
     if arm == "arm1_baseline":
-        prompt_sent = (
-            strip_explicit_polish_prefix(raw_prompt)
-            if pid.startswith("polish-")
-            else raw_prompt
-        )
+        prompt_sent = strip_skill_prefix(raw_prompt)
         res = run_opencode_isolated(
             model=model,
             prompt_text=prompt_sent,
@@ -819,8 +820,14 @@ def check_deterministic_anchors(prompt_id: str, text: str) -> dict[str, Any]:
             if phrase not in text:
                 counterexample_missing.append(phrase)
 
+    unwanted = {
+        "ambiguous-04-review-followup": ("Settings.swift", "Mail.swift", "verifyEmail", "```"),
+        "explain-06-automatic-flow": ("ทันที",),
+    }.get(prompt_id, ())
+    unexpected = [term for term in unwanted if term in text]
     return {
-        "anchor_pass": len(missing) == 0 and len(counterexample_missing) == 0,
+        "anchor_pass": not (missing or counterexample_missing or unexpected),
+        "unexpected_details": unexpected,
         "missing_anchors": missing,
         "missing_counterexamples": counterexample_missing,
         "has_em_dash": "\u2014" in text,
@@ -921,7 +928,7 @@ def run_audit(in_path: Path, out_dir: Path, seed: int = 42) -> int:
                     if matched:
                         all_correct += 1
                     exp_ref = r["expected_reference"]
-                    ref_hit = any(exp_ref in p for p in r["files_read"])
+                    ref_hit = None if exp_ref is None else any(exp_ref in p for p in r["files_read"])
                     if ref_hit:
                         ref_hits += 1
                     item_info = {
@@ -952,6 +959,7 @@ def run_audit(in_path: Path, out_dir: Path, seed: int = 42) -> int:
                     "ambiguous_accuracy": f"{amb_correct}/{len(amb_details)}",
                     "ambiguous_details": amb_details,
                     "ref_hit_count": ref_hits,
+                    "ref_expected_count": sum(r["expected_reference"] is not None for r in arm_recs),
                     "bash_thai_lint_runs": bash_lint_runs,
                     "paired_rewrites_triggered": rewrite_triggered,
                     "details": all_details,
@@ -998,7 +1006,7 @@ def run_audit(in_path: Path, out_dir: Path, seed: int = 42) -> int:
                         "prompt_id": pid,
                         "register": p_obj["register"],
                         "expected_skill": p_obj["expected_skill"],
-                        "prompt": strip_explicit_polish_prefix(p_obj["prompt"]),
+                        "prompt": strip_skill_prefix(p_obj["prompt"]),
                         "output": text,
                     }
                 )
@@ -1026,7 +1034,7 @@ def run_audit(in_path: Path, out_dir: Path, seed: int = 42) -> int:
                 if rec is not None:
                     register_fact_sample(pid, arm_name, rec["final_text"])
 
-            clean_prompt = strip_explicit_polish_prefix(p["prompt"])
+            clean_prompt = strip_skill_prefix(p["prompt"])
 
             if r1 and r2:
                 pair_counter += 1
@@ -1235,10 +1243,10 @@ def score_judge_results(runs_path: Path, out_dir: Path) -> int:
             "by_arm": arm_counts,
         }
 
-    # Build Arm 3 breakdown by skill (polish vs write vs explain)
+    # Build Arm 3 breakdown by skill
     arm3_by_skill: dict[str, dict[str, Any]] = {}
     for slug, model_name in blind_key["models"].items():
-        for skill_group in ("pasakon-write", "pasakon-explain", "pasakon-polish"):
+        for skill_group in SKILL_NAMES:
             r2_list = [
                 rec for (m, a, _), rec in records_map.items()
                 if m == model_name and a == "arm2_skill_no_lint" and rec["expected_skill"] == skill_group
@@ -1287,6 +1295,8 @@ def score_judge_results(runs_path: Path, out_dir: Path) -> int:
         "ambiguous-01-technical-announcement",
         "ambiguous-02-explicit-polish-intent",
         "ambiguous-03-direct-error-explain",
+        "ambiguous-04-review-followup",
+        "explain-06-automatic-flow",
     ]
     prompt_lookup = {p["id"]: p for p in prompts}
     lines: list[str] = [
