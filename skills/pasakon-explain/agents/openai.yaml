@@ -1,0 +1,7 @@
+interface:
+  display_name: "Pasakon Explain"
+  short_description: "Explain technical work, logs, errors, and concepts in clear, natural Thai"
+  default_prompt: "Use $pasakon-explain to explain this technical work, error, or result in clear, natural Thai."
+
+policy:
+  allow_implicit_invocation: true

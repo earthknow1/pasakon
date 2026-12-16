@@ -1,0 +1,7 @@
+interface:
+  display_name: "Pasakon Polish"
+  short_description: "Audit and polish existing Thai drafts to remove AI-tells while locking facts"
+  default_prompt: "Use $pasakon-polish to audit and polish this Thai draft while keeping all facts and register intact."
+
+policy:
+  allow_implicit_invocation: false
