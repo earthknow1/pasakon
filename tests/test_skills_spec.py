@@ -14,9 +14,13 @@ EXPECTED_SKILLS = {
 }
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
 THAI_CHAR_RE = re.compile(r"[\u0E01-\u0E4E]")
-FORBIDDEN_LEAK_PATTERNS = (
+PRIVATE_DATA_PATTERNS = (
     re.compile(r"/(?:Users|home)/[^/\s]+/|[A-Za-z]:\\Users\\", re.IGNORECASE),
-    re.compile(r"https?://|[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", re.IGNORECASE),
+    re.compile(r"[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}", re.IGNORECASE),
+    re.compile(r"https?://(?:localhost|127\.0\.0\.1|[^/\s]+\.(?:internal|local))\b", re.IGNORECASE),
+)
+HOST_PATTERNS = (
+    re.compile(r"https?://", re.IGNORECASE),
     re.compile(r"T3\s+Code", re.IGNORECASE),
     re.compile(r"Antigravity", re.IGNORECASE),
     re.compile(r"\bagy\b", re.IGNORECASE),
@@ -120,14 +124,21 @@ class SkillsSpecTests(unittest.TestCase):
                         f"Broken relative link {target!r} in {md_file}",
                     )
 
-    def test_no_personal_or_host_leaks_inside_skills(self) -> None:
+    def test_public_files_do_not_leak_private_data(self) -> None:
         private_terms = os.environ.get("PASAKON_PRIVATE_TERMS", "").splitlines()
-        files = [
+        portable_files = [
             *SKILLS_DIR.rglob("*"),
             *(REPO_ROOT / "examples").rglob("*.md"),
             *(REPO_ROOT / "web-bundle").rglob("*.md"),
         ]
-        for file_path in files:
+        # Public docs and evaluation reports intentionally cite tools and URLs.
+        docs = [
+            *REPO_ROOT.glob("README*.md"),
+            REPO_ROOT / "AGENTS.md",
+            *(REPO_ROOT / "docs").rglob("*.svg"),
+            *(REPO_ROOT / "evals").rglob("*"),
+        ]
+        for file_path in portable_files + docs:
             if "__pycache__" in file_path.parts or file_path.suffix == ".pyc":
                 continue
             if not file_path.is_file():
@@ -135,7 +146,10 @@ class SkillsSpecTests(unittest.TestCase):
             text = file_path.read_text(encoding="utf-8")
             if any(term.strip().casefold() in text.casefold() for term in private_terms if term.strip()):
                 self.fail(f"Private term found in {file_path}")
-            for pattern in FORBIDDEN_LEAK_PATTERNS:
+            patterns = PRIVATE_DATA_PATTERNS
+            if file_path in portable_files:
+                patterns += HOST_PATTERNS
+            for pattern in patterns:
                 if pattern.search(text):
                     self.fail(f"Check for private data or host-specific instructions in {file_path}")
 

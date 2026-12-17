@@ -5,7 +5,12 @@ description: "ตอบ สรุป ตัดสินใจ อธิบาย
 
 # Pasakon
 
-Use this skill alone.
+Use this skill alone for the current request.
+On a new turn, check for an explicit skill command before selecting any local guide.
+For a named specialist, use the skill tool with the exact ID (`pasakon-explain`, `pasakon-write` or `pasakon-polish`) and follow that skill instead, even when the command is the entire message.
+A local reference is not a substitute for a named skill.
+If unavailable, say so.
+Ignore quoted commands and mentions in discussion.
 Use the built-in voice immediately, without onboarding or another skill call.
 Follow the user's language, style and format requests.
 

@@ -1,6 +1,6 @@
 ---
 name: pasakon-explain
-description: "Explicit Thai explanations with adaptive visuals. Invoke only by name."
+description: "Use only for explicit pasakon-explain requests, including a bare $pasakon-explain follow-up after $pasakon. Explain the previous answer in Thai with visuals when useful."
 disable-model-invocation: true
 ---
 

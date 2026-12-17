@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 438" width="700" height="438" role="img" aria-labelledby="title desc">
+  <title id="title">ทำไมเห็น 304 แต่รูปยังแสดงอยู่</title>
+  <desc id="desc">ครั้งแรกเซิร์ฟเวอร์ส่งรูปพร้อมสถานะ 200 เบราว์เซอร์เก็บรูปไว้ เมื่อถามอีกครั้งแล้วได้ 304 เบราว์เซอร์ใช้รูปที่เก็บไว้</desc>
+  <defs>
+    <style>
+      text{font-family:"Noto Sans Thai","Thonburi",Tahoma,sans-serif;font-size:19px;fill:#192c46}
+      .strong{font-weight:700}.code{font:bold 18px monospace;fill:white}
+    </style>
+    <g id="photo">
+      <rect width="92" height="57" rx="6" fill="#d5ecff"/>
+      <circle cx="68" cy="15" r="8" fill="#ffb639"/>
+      <path d="M0 44 29 14 71 57H6Q0 57 0 51" fill="#5482dc"/>
+      <path d="M31 57 67 28 92 46V51Q92 57 86 57" fill="#126e70"/>
+    </g>
+    <g id="browser">
+      <rect width="122" height="102" rx="11" stroke="#213954" stroke-width="3" fill="white"/>
+      <path d="M0 22H122" stroke="#213954" stroke-width="2"/>
+      <path d="M14 11h1m9 0h1m9 0h1" stroke="#526585" stroke-width="5" stroke-linecap="round"/>
+      <use href="#photo" x="15" y="33"/>
+    </g>
+    <g id="rack">
+      <rect width="94" height="28" rx="6" fill="#253d59"/>
+      <circle cx="78" cy="14" r="4" fill="#6ee7bd"/>
+      <path d="M12 14h30" stroke="#9db3cd" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="server"><use href="#rack"/><use href="#rack" y="34"/><use href="#rack" y="68"/></g>
+    <g id="request" fill="#61728a"><path d="M0 0H320" stroke="#61728a" stroke-width="2"/><path d="M318 -6 331 0 318 6Z"/></g>
+  </defs>
+  <rect width="700" height="438" rx="20" fill="#f5f8fc"/>
+  <g text-anchor="middle">
+    <text x="100" y="39" class="strong">เบราว์เซอร์</text>
+    <text x="604" y="39" class="strong">เซิร์ฟเวอร์</text>
+    <use href="#browser" x="39" y="69"/><use href="#server" x="557" y="72"/>
+    <text x="354" y="79">ขอรูปครั้งแรก</text>
+    <use href="#request" x="188" y="93"/>
+    <path d="M519 142H198" stroke="#365fc0" stroke-width="3"/><path d="M202 135 187 142 202 149Z" fill="#365fc0"/>
+    <rect x="226" y="120" width="255" height="44" rx="22" fill="#315bbb"/>
+    <text class="code" x="353" y="148">200 OK</text>
+    <text class="strong" x="353" y="199">ส่งรูปมาให้ เบราว์เซอร์เก็บไว้ในแคช</text>
+    <path d="M32 223H668" stroke="#ccd7e7" stroke-width="2"/>
+    <use href="#browser" x="39" y="271"/><use href="#server" x="557" y="274"/>
+    <text x="354" y="267">เปิดอีกครั้ง รูปเดิมยังใช้ได้ไหม</text>
+    <use href="#request" x="188" y="282"/>
+    <path d="M519 333H198" stroke="#08786a" stroke-width="3" stroke-dasharray="7 5"/><path d="M202 326 187 333 202 340Z" fill="#08786a"/>
+    <rect x="226" y="311" width="255" height="44" rx="22" fill="#087568"/>
+    <text class="code" x="353" y="339">304 Not Modified</text>
+    <circle cx="152" cy="363" r="18" fill="#087568" stroke="white" stroke-width="3"/>
+    <path d="m144 363 6 6 11-13" fill="none" stroke="white" stroke-width="3"/>
+    <text x="353" y="401" class="strong">ใช้รูปจากแคชได้เลย ไม่ต้องส่งรูปซ้ำ</text>
+  </g>
+</svg>
